@@ -1,3 +1,4 @@
+from confidenceinterval import roc_auc_score
 from confidenceinterval.delong import compute_ground_truth_statistics, delong_roc_variance
 import numpy as np
 import pytest
@@ -12,17 +13,27 @@ import sklearn.metrics
         ]
 )
 def test_compute_ground_truth_statistics(ground_truth):
-    sample_weight = np.array([1,1,1,1,1])
+    sample_weight = np.array([1, 2, 3, 4, 5])
     
     expected_order = np.array([2,3,4,0,1])
     expected_label_1_count = 3
-    expected_ordered_sample_weight = np.array([1,1,1,1,1])
+    expected_ordered_sample_weight = np.array([3, 4, 5, 1, 2])
     
     order, label_1_count, ordered_sample_weight = compute_ground_truth_statistics(ground_truth=ground_truth, sample_weight=sample_weight)
     
     assert np.array_equal(expected_order, order)
     assert expected_label_1_count == label_1_count
     assert np.array_equal(expected_ordered_sample_weight, ordered_sample_weight)
+
+
+@pytest.mark.parametrize("dtype", [np.float16, np.float32, np.float64])
+def test_delong_accepts_float_binary_labels(dtype):
+    # 2049 positives cannot be counted exactly by summing in float16.
+    labels = np.ones(2051, dtype=dtype)
+    labels[[0, 2]] = 0
+    auc, ci = roc_auc_score(labels, labels)
+    assert auc == 1.0
+    assert ci == (1.0, 1.0)
 
 
 def test_delong_auc_does_not_exceed_one_for_perfect_separation():
