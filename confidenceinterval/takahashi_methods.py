@@ -415,10 +415,11 @@ def binary_f1_score_takahashi(y_true: List[int],
         The metric, and (optionally) the confidence interval low, high tuple.
     """
 
-    p = confusion_matrix(y_true, y_pred)
+    p = confusion_matrix(y_true, y_pred, labels=[0, 1])
     p = p / p.sum()
     denom = p[0][1] + p[1][0] + 2 * p[1][1]
-    f1 = 2 * p[1][1] / denom
+    # No positives in either y_true or y_pred, same convention as sklearn.
+    f1 = 2 * p[1][1] / denom if denom > 0 else 0.0
 
     if compute_ci:
         derivative = np.array(
