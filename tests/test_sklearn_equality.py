@@ -89,6 +89,28 @@ def test_binary_f1(data):
 
 
 @pytest.mark.parametrize("data",
+                         [([1, 1, 1, 1], [1, 1, 1, 1]),
+                          ([0, 0, 0, 0], [0, 0, 0, 0])])
+def test_binary_f1_single_class(data):
+    y_true, y_pred = data
+    sklearn_result = sklearn.metrics.f1_score(
+        y_true, y_pred, zero_division=0)
+    f1 = f1_score(y_true, y_pred, average='binary', compute_ci=False)
+    assert sklearn_result == f1
+
+
+def test_binary_f1_bootstrap_few_positives():
+    # Some of the resamples have no positive sample at all.
+    y_true = [0] * 8 + [1] * 2
+    y_pred = [0] * 7 + [1] * 2 + [0]
+    f1, ci = f1_score(y_true, y_pred, average='binary',
+                      method='bootstrap_percentile', n_resamples=200,
+                      random_state=np.random.RandomState(0))
+    assert f1 == sklearn.metrics.f1_score(y_true, y_pred)
+    assert 0 <= ci[0] <= f1 <= ci[1] <= 1
+
+
+@pytest.mark.parametrize("data",
                          [([0, 0, 0, 0, 1, 1, 1, 1, 0] * 30,
                            [0, 0, 1, 0, 1, 0, 1, 1, 0] * 30)])
 def test_macro_recall(data):
