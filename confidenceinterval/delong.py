@@ -206,10 +206,19 @@ def delong_roc_variance(ground_truth, predictions, sample_weight=None):
     Args:
        ground_truth: np.array of 0 and 1
        predictions: np.array of floats of the probability of being class 1
+    Raises:
+       ValueError: If both binary labels are present but either class has
+          only one observation, so its sample covariance cannot be estimated.
     """
     order, label_1_count, ordered_sample_weight = compute_ground_truth_statistics(
         ground_truth, sample_weight)
     predictions_sorted_transposed = predictions[np.newaxis, order]
+    negative_count = predictions_sorted_transposed.shape[1] - label_1_count
+    if label_1_count == 1 or negative_count == 1:
+        raise ValueError(
+            'DeLong variance requires at least two positive and two negative '
+            f'samples. Got {label_1_count} positive and {negative_count} negative.'
+        )
     aucs, delongcov = fastDeLong(
         predictions_sorted_transposed, label_1_count, ordered_sample_weight)
     assert len(

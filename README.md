@@ -97,6 +97,12 @@ from confidence interval import roc_auc_score
 ```
 The analytical computation here is a fast implementation of the DeLong method.
 
+For binary inputs containing both labels, DeLong variance estimation requires
+at least two observations per class, including when using sample weights.
+The DeLong path raises `ValueError` when either class has only one observation.
+The AUC point estimate may still be defined, but its DeLong variance cannot be
+estimated.
+
 
 ## Binary metrics
 ```python
